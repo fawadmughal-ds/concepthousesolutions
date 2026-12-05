@@ -14,21 +14,29 @@
     });
   }
 
-  // Services mega menu
-  const megaBtn = $('.mega-btn');
-  const megaWrap = $('.has-mega');
-  if (megaBtn && megaWrap) {
-    const set = (open) => {
-      megaBtn.setAttribute('aria-expanded', open);
-      megaWrap.classList.toggle('is-open', open);
-    };
-    megaBtn.addEventListener('click', (e) => {
+  // Header dropdowns (Services, Solutions, Industries, Company): one open at a time
+  const megas = $$('.has-mega');
+  const setMega = (wrap, open) => {
+    wrap.classList.toggle('is-open', open);
+    $('.mega-btn', wrap).setAttribute('aria-expanded', open);
+  };
+  megas.forEach((wrap) => {
+    $('.mega-btn', wrap).addEventListener('click', (e) => {
       e.stopPropagation();
-      set(megaBtn.getAttribute('aria-expanded') !== 'true');
+      const open = !wrap.classList.contains('is-open');
+      megas.forEach((w) => setMega(w, w === wrap && open));
     });
-    document.addEventListener('click', (e) => { if (!megaWrap.contains(e.target)) set(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
-  }
+    // a link to a section on the page we are already on: close the menus so the section is visible
+    $$('a', wrap).forEach((link) => link.addEventListener('click', () => {
+      megas.forEach((w) => setMega(w, false));
+      if (menuBtn && navEl && navEl.classList.contains('is-open')) menuBtn.click();
+    }));
+  });
+  document.addEventListener('click', (e) => { megas.forEach((w) => { if (!w.contains(e.target)) setMega(w, false); }); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    megas.forEach((w) => { if (w.classList.contains('is-open')) { setMega(w, false); $('.mega-btn', w).focus(); } });
+  });
 
   // Scroll reveal. Each element gets a direction and a stagger index, so a section
   // stages itself: heading first, then its content, one beat apart.

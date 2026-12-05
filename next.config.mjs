@@ -17,7 +17,7 @@ const nextConfig = {
     return [
       { source: '/index.html', destination: '/', permanent: true },
       { source: '/service-:id.html', destination: '/services/:id', permanent: true },
-      { source: '/:page(services|solutions|industries|approach|company|careers|contact).html', destination: '/:page', permanent: true },
+      { source: '/:page(services|solutions|industries|approach|company|careers|contact|blog|faqs).html', destination: '/:page', permanent: true },
     ];
   },
 };
